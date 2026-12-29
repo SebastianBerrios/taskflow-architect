@@ -6,6 +6,12 @@ x-api-environment: &api-environment
   DB_USER: taskflow_api
   DB_PASSWORD_FILE: /run/taskflow/api_db_password
 
+x-worker-environment: &worker-environment
+  DB_HOST: postgres
+  DB_NAME: analytics
+  DB_USER: taskflow_worker
+  DB_PASSWORD_FILE: /run/taskflow/worker_db_password
+
 services:
   secrets-init:
     image: alpine:3.22
@@ -109,6 +115,52 @@ services:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health/ready"]
       interval: 5s
       timeout: 3s
+      retries: 12
+
+  worker-migrate:
+    build: &worker-build
+      context: ./apps/worker
+      target: runtime
+      additional_contexts:
+        contracts: ./contracts
+    image: taskflow-worker
+    command: ["alembic", "upgrade", "head"]
+    environment: *worker-environment
+    volumes:
+      - secrets-worker:/run/taskflow:ro
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build: *worker-build
+    image: taskflow-worker
+    restart: unless-stopped
+    init: true
+    environment:
+      <<: *worker-environment
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: taskflow
+      RABBITMQ_PASSWORD_FILE: /run/taskflow/rabbitmq_password
+      INTERNAL_TOKEN_FILE: /run/taskflow/internal_token
+    volumes:
+      - secrets-worker:/run/taskflow:ro
+    networks: [backend]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      worker-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 5s
+      timeout: 4s
       retries: 12
 
 networks:

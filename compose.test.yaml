@@ -2,6 +2,7 @@
 # so the tests can wipe data without ever touching yours.
 #
 #   docker compose -f compose.test.yaml run --rm --build api-test
+#   docker compose -f compose.test.yaml run --rm --build worker-test
 name: taskflow-test
 
 include:
@@ -25,6 +26,31 @@ services:
       RABBITMQ_PASSWORD_FILE: /run/taskflow/rabbitmq_password
     volumes:
       - secrets-api:/run/taskflow:ro
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker-test:
+    build:
+      context: ./apps/worker
+      target: test
+      additional_contexts:
+        contracts: ./contracts
+    profiles: [test]
+    environment:
+      DB_HOST: postgres
+      DB_NAME: analytics
+      DB_USER: taskflow_worker
+      DB_PASSWORD_FILE: /run/taskflow/worker_db_password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: taskflow
+      RABBITMQ_PASSWORD_FILE: /run/taskflow/rabbitmq_password
+      INTERNAL_TOKEN_FILE: /run/taskflow/internal_token
+    volumes:
+      - secrets-worker:/run/taskflow:ro
     networks: [backend]
     depends_on:
       postgres:
