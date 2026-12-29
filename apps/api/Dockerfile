@@ -14,7 +14,7 @@ FROM deps AS test
 COPY . .
 COPY --from=contracts . /contracts
 ENV CONTRACTS_DIR=/contracts
-CMD ["npm", "run", "test:integration"]
+CMD ["sh", "-c", "npm test && npm run test:integration"]
 
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production

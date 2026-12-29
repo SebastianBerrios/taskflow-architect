@@ -79,4 +79,5 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker compose -f compose.test.yaml run --rm --build api-test
       - run: docker compose -f compose.test.yaml run --rm --build worker-test
+      - run: docker compose -f compose.test.yaml run --rm --build web-test
       - run: ./scripts/smoke.sh

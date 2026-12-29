@@ -2,6 +2,7 @@
 # so the tests can wipe data without ever touching yours.
 #
 #   docker compose -f compose.test.yaml run --rm --build api-test
+#   docker compose -f compose.test.yaml run --rm --build web-test
 #   docker compose -f compose.test.yaml run --rm --build worker-test
 name: taskflow-test
 
@@ -57,6 +58,13 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+
+  web-test:
+    build:
+      context: ./apps/web
+      target: test
+    profiles: [test]
+    network_mode: none
 
   e2e:
     build: ./scripts
