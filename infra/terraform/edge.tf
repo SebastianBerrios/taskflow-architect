@@ -107,7 +107,7 @@ data "aws_cloudfront_cache_policy" "none" {
 }
 
 data "aws_cloudfront_origin_request_policy" "api" {
-  name = "Managed-AllViewerExceptHostHeader"
+  name = "Managed-AllViewer"
 }
 
 resource "aws_cloudfront_response_headers_policy" "web" {

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ServiceUnavailableError } from '../../shared/domain/errors.js';
 import type {
   RenderedReport,
@@ -6,6 +7,8 @@ import type {
 } from '../application/report.gateway.js';
 
 export class HttpReportGateway implements ReportGateway {
+  private readonly logger = new Logger(HttpReportGateway.name);
+
   constructor(
     private readonly options: {
       workerUrl: string;
@@ -31,7 +34,7 @@ export class HttpReportGateway implements ReportGateway {
         body: await response.text(),
       };
     } catch (error) {
-      console.warn('report service failed:', (error as Error).message);
+      this.logger.warn(`Report service failed: ${(error as Error).message}`);
       throw new ServiceUnavailableError(
         'The report service is not available right now; try again in a moment',
       );

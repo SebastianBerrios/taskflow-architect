@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Kysely, PostgresDialect, type Generated, type JSONColumnType } from 'kysely';
 import pg from 'pg';
 import type { TaskEventData, TaskEventType } from '../../../tasks/domain/task-events.js';
@@ -51,7 +52,8 @@ export function createDatabase(config: DatabaseConfig): Kysely<Database> {
     connectionTimeoutMillis: 5000,
   });
   // An idle client losing its connection must not crash the process.
-  pool.on('error', (error) => console.error('postgres pool error', error.message));
+  const logger = new Logger('Postgres');
+  pool.on('error', (error) => logger.error(`Pool error: ${error.message}`));
 
   return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
 }
