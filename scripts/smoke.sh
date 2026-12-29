@@ -69,6 +69,13 @@ step "Starting an empty stack"
 dc down --volumes --remove-orphans >/dev/null 2>&1
 dc up -d --build --wait --wait-timeout 300 web worker e2e >/dev/null
 
+step "Large cookies left by other apps on the same host"
+cookies="other-app=$(printf 'a%.0s' $(seq 1 20000))"
+for path in / /api/health/live; do
+  status=$(dc exec -T e2e curl -sS -m 15 -o /dev/null -w '%{http_code}' -H "Cookie: $cookies" "http://web:8080$path")
+  expect "$status" 200 "$path still answers"
+done
+
 step "Authentication"
 credentials="{\"email\":\"e2e-$(date +%s)@example.com\",\"password\":\"correct-horse\"}"
 request GET /tasks
