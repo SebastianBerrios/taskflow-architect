@@ -1,0 +1,28 @@
+[Unit]
+Description=TaskFlow (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=taskflow
+Group=taskflow
+# Access to the Docker socket is as powerful as root: it is granted to this
+# unit only, and the account itself cannot log in.
+SupplementaryGroups=docker
+# /var/lib/taskflow, owned by the user: Docker keeps its client state there.
+StateDirectory=taskflow
+Environment=HOME=/var/lib/taskflow
+WorkingDirectory=/opt/taskflow
+ExecStart=/usr/bin/docker compose up -d --build --wait
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=900
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

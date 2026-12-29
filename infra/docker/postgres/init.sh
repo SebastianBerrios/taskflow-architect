@@ -11,8 +11,11 @@ main() (
 
   read_secret() {
     eval "value=\${$1:-}"
-    eval "file=\${$1_FILE:-}"
-    if [ -n "$value" ]; then printf '%s' "$value"; else cat "$file"; fi
+    if [ -n "$value" ]; then
+      printf '%s' "$value"
+    else
+      eval "cat \"\${$1_FILE}\""
+    fi
   }
 
   create_service_db() {
