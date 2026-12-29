@@ -1,0 +1,33 @@
+# Test stack. It is a separate project ("taskflow-test") with its own volumes,
+# so the tests can wipe data without ever touching yours.
+#
+#   docker compose -f compose.test.yaml run --rm --build api-test
+name: taskflow-test
+
+include:
+  - compose.yaml
+
+services:
+  api-test:
+    build:
+      context: ./apps/api
+      target: test
+      additional_contexts:
+        contracts: ./contracts
+    profiles: [test]
+    environment:
+      DB_HOST: postgres
+      DB_NAME: taskflow
+      DB_USER: taskflow_api
+      DB_PASSWORD_FILE: /run/taskflow/api_db_password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: taskflow
+      RABBITMQ_PASSWORD_FILE: /run/taskflow/rabbitmq_password
+    volumes:
+      - secrets-api:/run/taskflow:ro
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy

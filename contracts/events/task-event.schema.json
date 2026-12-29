@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskflow.local/contracts/events/task-event.schema.json",
+  "title": "TaskEvent",
+  "description": "Published by the API to the `taskflow.events` exchange; the routing key is `type`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "type", "schemaVersion", "occurredAt", "data"],
+  "properties": {
+    "eventId": {
+      "description": "Unique per event. Consumers use it to discard duplicates.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "enum": ["task.created", "task.status_changed", "task.completed", "task.deleted"]
+    },
+    "schemaVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "data": {
+      "description": "Full state of the task after the change.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskId",
+        "ownerId",
+        "title",
+        "status",
+        "version",
+        "createdAt",
+        "completedAt"
+      ],
+      "properties": {
+        "taskId": { "type": "string", "format": "uuid" },
+        "ownerId": { "type": "string", "format": "uuid" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "enum": ["pending", "in_progress", "completed"] },
+        "version": {
+          "description": "Grows with every change: an older one must be ignored.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

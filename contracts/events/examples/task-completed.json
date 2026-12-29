@@ -1,0 +1,15 @@
+{
+  "eventId": "6f1c2f9e-6f2b-4b8a-9a53-1d4a3c2b1e10",
+  "type": "task.completed",
+  "schemaVersion": 1,
+  "occurredAt": "2026-01-01T10:01:30.000Z",
+  "data": {
+    "taskId": "0b7e0d0e-2f5a-4c5e-9d7a-1f2f3a4b5c6d",
+    "ownerId": "3a9d5c1b-7e4f-4a2d-8b6c-9e0f1a2b3c4d",
+    "title": "Prepare the demo",
+    "status": "completed",
+    "version": 2,
+    "createdAt": "2026-01-01T10:00:00.000Z",
+    "completedAt": "2026-01-01T10:01:30.000Z"
+  }
+}
