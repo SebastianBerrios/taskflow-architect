@@ -1,0 +1,172 @@
+.auth {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 28rem;
+  margin: 0 auto;
+  padding-top: 0.5rem;
+}
+
+.auth-hero {
+  display: grid;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.auth-hero h2 {
+  font-size: clamp(1.9rem, 8vw, 3.4rem);
+}
+
+.auth-hero em {
+  color: var(--peach-ink);
+  font-weight: 500;
+}
+
+.auth-hero p {
+  color: var(--ink-soft);
+}
+
+.auth-card {
+  --delay: 120ms;
+
+  display: grid;
+  gap: 1rem;
+  align-self: center;
+}
+
+.auth-card h2 {
+  font-size: 1.5rem;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.notice {
+  padding: 0.6rem 0.9rem;
+  color: var(--butter-ink);
+  background: var(--butter);
+  border-radius: var(--radius-small);
+}
+
+.password {
+  position: relative;
+}
+
+.password .input {
+  padding-right: 5.5rem;
+}
+
+.password button {
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--peach-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- Motion graphic ---------- */
+
+.flow-art {
+  width: 100%;
+  overflow: visible;
+}
+
+.flow-trail {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+  opacity: 0.55;
+  animation: march 1.4s linear infinite;
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.flow-card rect {
+  fill: var(--peach);
+  stroke: var(--peach-strong);
+  stroke-width: 2;
+}
+
+.flow-card circle {
+  fill: var(--peach-strong);
+}
+
+.flow-card path {
+  stroke: var(--ink-soft);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.flow-card.butter rect {
+  fill: var(--butter);
+  stroke: var(--butter-strong);
+}
+
+.flow-card.butter circle {
+  fill: var(--butter-strong);
+}
+
+.flow-card.sage rect {
+  fill: var(--sage);
+  stroke: var(--sage-strong);
+}
+
+.flow-card.sage circle {
+  fill: var(--sage-strong);
+}
+
+.flow-goal circle {
+  fill: var(--sage-strong);
+}
+
+.flow-goal .pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.2s var(--ease-out) infinite;
+}
+
+.flow-goal path {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 1s 0.6s var(--ease-out) backwards;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (min-width: 60rem) {
+  .auth {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 24rem);
+    gap: 4rem;
+    max-width: none;
+    padding-top: 2.5rem;
+  }
+
+  .auth-hero {
+    align-content: center;
+    text-align: left;
+  }
+}

@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReportPanel } from './ReportPanel';
 
 function renderPanel(status: number, body: unknown) {
+  // Reduced motion: numbers are final at once instead of counting up.
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify(body), { status })),
