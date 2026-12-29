@@ -124,7 +124,7 @@ export function loadConfig(source: Env = process.env): AppConfig {
       timeoutMs: env.integer('REPORT_TIMEOUT_MS', 3000),
     },
     outbox: {
-      intervalMs: env.integer('OUTBOX_INTERVAL_MS', 1000),
+      intervalMs: env.integer('OUTBOX_INTERVAL_MS', 500),
       batchSize: env.integer('OUTBOX_BATCH_SIZE', 50),
     },
     authRateLimit: {
