@@ -1,10 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+// Global styles first: feature styles (imported by their components) build on them.
+import './styles/tokens.css';
+import './styles/base.css';
+import './components/ui.css';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError, setUnauthorizedHandler } from './api/http';
 import { App } from './App';
 import { expireSession } from './features/auth/session';
-import './styles.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
