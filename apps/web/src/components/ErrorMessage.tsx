@@ -1,4 +1,6 @@
 import { messageFor } from '../api/error-messages';
+import { Button } from './Button';
+import { Icon } from './Icon';
 
 export function ErrorMessage({
   error,
@@ -10,11 +12,12 @@ export function ErrorMessage({
   if (!error) return null;
   return (
     <div role="alert" className="error">
+      <Icon name="alert" />
       <span>{messageFor(error)}</span>
       {onRetry && (
-        <button type="button" onClick={onRetry}>
+        <Button variant="ghost" icon="reopen" onClick={onRetry}>
           Reintentar
-        </button>
+        </Button>
       )}
     </div>
   );

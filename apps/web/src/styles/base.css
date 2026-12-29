@@ -1,0 +1,118 @@
+/* Mobile first: these rules are for small screens; wider ones add to them. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Two soft patches of colour give the paper some depth. A fixed layer, because
+   `background-attachment: fixed` does not work on phones. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 100% -10%, color-mix(in srgb, var(--peach) 70%, transparent), transparent 70%),
+    radial-gradient(36rem 28rem at -15% 100%, color-mix(in srgb, var(--sage) 70%, transparent), transparent 70%);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+}
+
+.shell {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 1rem calc(6rem + env(safe-area-inset-bottom));
+}
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+  /* Lets children shrink instead of stretching the page on small screens. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--peach-ink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--peach-strong);
+  color: var(--on-accent);
+}
+
+/* Entrance used by panels and columns; --delay staggers siblings. */
+.rise {
+  animation: rise 0.6s var(--ease-out) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (min-width: 40rem) {
+  .shell {
+    padding-inline: 1.75rem;
+  }
+}
+
+/* People who ask their system for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
