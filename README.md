@@ -164,6 +164,15 @@ Todas las rutas empiezan por `/api`. Las de tareas y reportes requieren `Authori
 
 El reporte es **consistente con un pequeño retraso**: un cambio recién hecho tarda un instante en reflejarse. La respuesta incluye `lastEventAt`.
 
+## Frontend
+
+- **Primero el móvil.** En pantallas estrechas se ve una columna por estado, elegida con pestañas; a partir de 960 px, un tablero de tres columnas donde las tarjetas se arrastran. Los botones siguen ahí para usarlo con teclado o en táctil.
+- **Actualización optimista.** La tarjeta se mueve al instante; si la API rechaza el cambio (edición simultánea, transición inválida, red caída), vuelve a su sitio y se avisa. Ver [`useTasks.ts`](apps/web/src/features/tasks/useTasks.ts).
+- **Todos los estados a la vista:** carga con *skeletons*, columnas vacías ilustradas, errores con reintento, sesión expirada y reporte no disponible.
+- **Reporte visual** con un anillo y barras, y la descarga en CSV.
+- **Tema claro y oscuro** según el sistema, con un botón para cambiarlo. Si el sistema pide reducir el movimiento, se quitan las animaciones.
+- **Sin librerías de animación:** CSS, SVG y la API View Transitions del navegador. Las fuentes (Fraunces y Figtree) se sirven desde la propia aplicación, porque la CSP no permite orígenes externos.
+
 ## Seguridad
 
 - Ninguna credencial en el repositorio. Un contenedor genera valores aleatorios y entrega a cada servicio solo los suyos.
