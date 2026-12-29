@@ -1,0 +1,75 @@
+name: taskflow
+
+services:
+  secrets-init:
+    image: alpine:3.22
+    command: ["sh", "/generate.sh"]
+    network_mode: none
+    volumes:
+      - ./infra/docker/secrets/generate.sh:/generate.sh:ro
+      - secrets-master:/secrets/master
+      - secrets-postgres:/secrets/postgres
+      - secrets-api:/secrets/api
+      - secrets-worker:/secrets/worker
+      - secrets-rabbitmq:/secrets/rabbitmq
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/taskflow/postgres_password
+      API_DB_PASSWORD_FILE: /run/taskflow/api_db_password
+      WORKER_DB_PASSWORD_FILE: /run/taskflow/worker_db_password
+    volumes:
+      - secrets-postgres:/run/taskflow:ro
+      - ./infra/docker/postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - postgres-data:/var/lib/postgresql/data
+    networks: [backend]
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    healthcheck:
+      # TCP only answers once the init scripts have finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.2-alpine
+    hostname: rabbitmq
+    restart: unless-stopped
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        install -m 0400 -o rabbitmq -g rabbitmq
+        /run/taskflow/user.conf /etc/rabbitmq/conf.d/20-user.conf
+        && exec docker-entrypoint.sh rabbitmq-server
+    volumes:
+      - secrets-rabbitmq:/run/taskflow:ro
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks: [backend]
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+networks:
+  # No route to the outside world: databases and broker are unreachable.
+  backend:
+    internal: true
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  secrets-master:
+  secrets-postgres:
+  secrets-api:
+  secrets-worker:
+  secrets-rabbitmq:
